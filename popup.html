@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  body { font: 13px system-ui, sans-serif; width: 280px; margin: 12px; color: #222; }
+  h1 { font-size: 15px; margin: 0 0 12px; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #888; margin: 14px 0 6px; }
+  label { display: flex; gap: 8px; align-items: center; margin: 5px 0; cursor: pointer; }
+  .all { font-weight: 600; }
+  .sub { padding-left: 18px; }
+</style>
+</head>
+<body>
+  <h1>I hate YouTube Shorts</h1>
+
+  <h2>Hide Shorts</h2>
+  <label class="all"><input type="checkbox" id="all"> Everywhere</label>
+  <div class="sub">
+    <label><input type="checkbox" data-key="subs"> Subscriptions</label>
+    <label><input type="checkbox" data-key="home"> Home</label>
+    <label><input type="checkbox" data-key="search"> Search results</label>
+    <label><input type="checkbox" data-key="watch"> Video pages</label>
+    <label><input type="checkbox" data-key="channel"> Channel pages</label>
+    <label><input type="checkbox" data-key="other"> Other pages</label>
+    <label><input type="checkbox" data-key="sidebar"> Shorts menu item</label>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
