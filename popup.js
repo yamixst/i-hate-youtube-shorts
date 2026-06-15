@@ -1,31 +1,99 @@
 const $ = (id) => document.getElementById(id);
+const allBox = $('all');
+const statusEl = $('status');
 const boxes = [...document.querySelectorAll('input[data-key]')];
+const controls = [allBox, ...boxes];
 const DEFAULT_SHORTS = { subs: true, home: true, search: true, watch: true, channel: true, other: true, sidebar: true };
+
+let loaded = false;
+let lastSaved = null;
+let saveVersion = 0;
+let saving = false;
+
+function setDisabled(disabled) {
+  controls.forEach((c) => { c.disabled = disabled; });
+}
+
+function setStatus(message) {
+  statusEl.textContent = message;
+  statusEl.hidden = !message;
+}
 
 function syncAll() {
   const checked = boxes.filter((b) => b.checked).length;
-  $('all').checked = checked === boxes.length;
-  $('all').indeterminate = checked > 0 && checked < boxes.length;
+  allBox.checked = checked === boxes.length;
+  allBox.indeterminate = checked > 0 && checked < boxes.length;
+}
+
+function applyState(shorts) {
+  boxes.forEach((b) => { b.checked = Boolean(shorts[b.dataset.key]); });
+  syncAll();
+}
+
+function readState() {
+  const shorts = {};
+  boxes.forEach((b) => { shorts[b.dataset.key] = b.checked; });
+  return shorts;
 }
 
 async function load() {
-  const { settings = {} } = await chrome.storage.local.get(['settings']);
-  const shorts = { ...DEFAULT_SHORTS, ...(settings.shorts || {}) };
-  boxes.forEach((b) => { b.checked = shorts[b.dataset.key]; });
-  syncAll();
+  try {
+    const data = await chrome.storage.local.get(['settings']);
+    const settings = data?.settings || {};
+    const shorts = { ...DEFAULT_SHORTS, ...(settings.shorts || {}) };
+    applyState(shorts);
+    lastSaved = readState();
+    loaded = true;
+    setDisabled(false);
+    setStatus('');
+  } catch (err) {
+    console.error('Failed to load settings:', err);
+    setDisabled(true);
+    setStatus('Could not load settings. Reopen the popup to try again.');
+  }
 }
 
-async function saveSettings() {
-  const shorts = {};
-  boxes.forEach((b) => { shorts[b.dataset.key] = b.checked; });
-  await chrome.storage.local.set({ settings: { shorts } });
+function queueSave() {
+  saveVersion += 1;
+  if (!saving) flushSaves();
 }
 
-$('all').addEventListener('change', () => {
-  boxes.forEach((b) => { b.checked = $('all').checked; });
+async function flushSaves() {
+  saving = true;
+  try {
+    let savedVersion = -1;
+    while (savedVersion !== saveVersion) {
+      const targetVersion = saveVersion;
+      const snapshot = readState();
+      try {
+        await chrome.storage.local.set({ settings: { shorts: snapshot } });
+        lastSaved = snapshot;
+        savedVersion = targetVersion;
+        if (savedVersion === saveVersion) setStatus('');
+      } catch (err) {
+        console.error('Failed to save settings:', err);
+        if (targetVersion !== saveVersion) continue;
+        if (lastSaved) applyState(lastSaved);
+        setStatus('Could not save settings. Previous values were restored.');
+        break;
+      }
+    }
+  } finally {
+    saving = false;
+  }
+}
+
+allBox.addEventListener('change', () => {
+  if (!loaded) return;
+  boxes.forEach((b) => { b.checked = allBox.checked; });
   syncAll();
-  saveSettings();
+  queueSave();
 });
-boxes.forEach((b) => b.addEventListener('change', () => { syncAll(); saveSettings(); }));
+
+boxes.forEach((b) => b.addEventListener('change', () => {
+  if (!loaded) return;
+  syncAll();
+  queueSave();
+}));
 
 load();

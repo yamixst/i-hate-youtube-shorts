@@ -7,24 +7,27 @@
   h1 { font-size: 15px; margin: 0 0 12px; }
   h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #888; margin: 14px 0 6px; }
   label { display: flex; gap: 8px; align-items: center; margin: 5px 0; cursor: pointer; }
+  label:has(input:disabled) { cursor: default; opacity: 0.6; }
   .all { font-weight: 600; }
   .sub { padding-left: 18px; }
+  .status { margin: 10px 0 0; padding: 6px 8px; border-radius: 4px; background: #fdecea; color: #9a1b1b; font-size: 12px; }
 </style>
 </head>
 <body>
   <h1>I hate YouTube Shorts</h1>
 
   <h2>Hide Shorts</h2>
-  <label class="all"><input type="checkbox" id="all"> Everywhere</label>
+  <label class="all"><input type="checkbox" id="all" disabled> Everywhere</label>
   <div class="sub">
-    <label><input type="checkbox" data-key="subs"> Subscriptions</label>
-    <label><input type="checkbox" data-key="home"> Home</label>
-    <label><input type="checkbox" data-key="search"> Search results</label>
-    <label><input type="checkbox" data-key="watch"> Video pages</label>
-    <label><input type="checkbox" data-key="channel"> Channel pages</label>
-    <label><input type="checkbox" data-key="other"> Other pages</label>
-    <label><input type="checkbox" data-key="sidebar"> Shorts menu item</label>
+    <label><input type="checkbox" data-key="subs" disabled> Subscriptions</label>
+    <label><input type="checkbox" data-key="home" disabled> Home</label>
+    <label><input type="checkbox" data-key="search" disabled> Search results</label>
+    <label><input type="checkbox" data-key="watch" disabled> Video pages</label>
+    <label><input type="checkbox" data-key="channel" disabled> Channel pages</label>
+    <label><input type="checkbox" data-key="other" disabled> Other pages</label>
+    <label><input type="checkbox" data-key="sidebar" disabled> Shorts menu item</label>
   </div>
+  <p id="status" class="status" role="alert" hidden></p>
 
   <script src="popup.js"></script>
 </body>
