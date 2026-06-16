@@ -27,7 +27,7 @@
     'ytd-rich-item-renderer', 'ytd-video-renderer', 'ytd-grid-video-renderer', 'ytd-compact-video-renderer',
     'ytm-rich-item-renderer', 'ytm-video-with-context-renderer', 'ytm-compact-video-renderer'
   ].join(', ');
-  const SHORTS_LOCKUP = 'ytm-shorts-lockup-view-model-v2, ytm-shorts-lockup-view-model';
+  const SHORTS_LOCKUP = 'ytm-shorts-lockup-view-model-v2, ytm-shorts-lockup-view-model, ytd-reel-item-renderer, ytm-reel-item-renderer';
   const INNER_ITEM = 'yt-lockup-view-model, ' + SHORTS_LOCKUP;
   const SHORTS_NODE_QUERY = [
     'a[href*="/shorts/"]',
@@ -43,9 +43,30 @@
     '[selected]', '[active]', '[aria-selected="true"]', '[aria-pressed="true"]',
     '[aria-current]:not([aria-current="false"])', '.selected', '.iron-selected'
   ].join(', ');
+  const ROOT_CONTAINER = 'body, ytd-app, ytm-app, ytd-page-manager';
+  const RELEVANT_NODE_BASE = [
+    'ytd-page-manager',
+    'a[href*="/shorts"]',
+    '[is-shorts]',
+    'ytm-rich-item-renderer.is-shorts',
+    SHORTS_LOCKUP,
+    'ytd-reel-shelf-renderer',
+    'ytm-reel-shelf-renderer',
+    'grid-shelf-view-model',
+    MENU_ENTRY,
+    '.pivot-bar-item-tab.shorts',
+    '.pivot-bar-item-tab.pivot-shorts',
+    'ytd-search-filter-renderer',
+    'yt-tab-shape',
+    'tp-yt-paper-tab'
+  ].join(', ');
+  const RELEVANT_NODE_CHANNEL = RELEVANT_NODE_BASE + ', [role="tab"]';
+  const OBSERVED_ATTRS = [
+    'href', 'is-shorts', 'tab-title', 'aria-label', 'title', 'class', 'hidden',
+    'selected', 'active', 'aria-selected', 'aria-pressed', 'aria-current'
+  ];
   const CHANNEL_SHORTS_PATH = /^\/(?:@[^/]+|(?:channel|c|user)\/[^/]+)\/shorts\/?$/;
   const SHORTS_PATH = /^\/shorts(?:\/|$)/;
-
   const WATCH_PATH = /^\/watch(?:\/|$)/;
   const RESULTS_PATH = /^\/results\/?$/;
   const EXACT_SHORTS_SP = /^EgIQCQ(?:(?:=|%3[Dd]){2})?$/;
@@ -302,6 +323,93 @@
     requestAnimationFrame(processShorts);
   }
 
+  // ---------- mutation filtering ----------
+
+  function isRelevantAttrMutation(record, key) {
+    const target = record.target;
+    if (!(target instanceof Element)) return false;
+
+    const attr = record.attributeName;
+    if (attr === 'class') {
+      if (key === 'search' && target.closest('ytd-search-filter-renderer')) return true;
+      if (target.matches('ytm-rich-item-renderer')) {
+        return target.matches('.is-shorts, [data-ihys-shorts]') ||
+          Boolean(target.closest('grid-shelf-view-model'));
+      }
+      return target.matches('.pivot-bar-item-tab') &&
+        (target.matches('.shorts, .pivot-shorts') || Boolean(target.closest('[data-ihys-shorts]')));
+    }
+    if (attr === 'hidden') {
+      return key === 'search' && target.matches('#dismiss-icon, #dismiss-button') &&
+        Boolean(target.closest('ytd-search-filter-renderer'));
+    }
+
+    if (target.closest('[data-ihys-shorts]')) return true;
+    if (target.closest('ytd-shorts, ytm-shorts')) return false;
+
+    if (attr === 'is-shorts') return true;
+    if (attr === 'tab-title') return key === 'channel' && target.matches(CHANNEL_TAB);
+    if (attr === 'aria-label') return target.matches(MENU_ENTRY);
+    if (attr === 'title') return target.matches('a') && Boolean(target.closest(MENU_ENTRY));
+    if (attr === 'selected' || attr === 'active' || attr === 'aria-selected' ||
+      attr === 'aria-pressed' || attr === 'aria-current') {
+      return key === 'search' && Boolean(target.closest('ytd-search-filter-renderer'));
+    }
+    if (attr === 'href') {
+      if (!target.matches('a')) return false;
+      if (target.closest(MENU_ENTRY) || target.closest('grid-shelf-view-model')) return true;
+      if (key === 'search' && target.closest('ytd-search-filter-renderer')) return true;
+      const href = target.getAttribute('href') || '';
+      return href.includes('/shorts') || isYouTubeLink(target, SHORTS_PATH) ||
+        (key === 'channel' && isYouTubeLink(target, CHANNEL_SHORTS_PATH));
+    }
+    return false;
+  }
+
+  function isRelevantAddedElement(el, key) {
+    if (el.matches(ROOT_CONTAINER)) return true;
+    const selector = key === 'channel' ? RELEVANT_NODE_CHANNEL : RELEVANT_NODE_BASE;
+    if (el.matches(selector)) return true;
+    return Boolean(el.querySelector(selector));
+  }
+
+  function isRelevantRemovedElement(el) {
+    return el.matches(ROOT_CONTAINER) || Boolean(el.querySelector('ytd-page-manager'));
+  }
+
+  function isRelevantChildListMutation(record, key) {
+    const target = record.target;
+    if (target instanceof Element) {
+      if (target.closest('[data-ihys-shorts]')) return true;
+      if (target.closest('ytd-shorts, ytm-shorts')) return false;
+      if (target.closest('grid-shelf-view-model')) return true;
+      if (target.closest(MENU_ENTRY)) return true;
+      if (key === 'search' && target.closest('ytd-search-filter-renderer')) return true;
+      if (key === 'channel' && target.closest(CHANNEL_TAB)) return true;
+    }
+
+    for (const node of record.addedNodes) {
+      if (node.nodeType === 1 && isRelevantAddedElement(node, key)) return true;
+    }
+    for (const node of record.removedNodes) {
+      if (node.nodeType === 1 && isRelevantRemovedElement(node)) return true;
+    }
+    return false;
+  }
+
+  function handleMutations(records) {
+    if (scheduled) return;
+    const key = pageKey();
+    for (const record of records) {
+      if (record.type === 'attributes'
+        ? isRelevantAttrMutation(record, key)
+        : isRelevantChildListMutation(record, key)) {
+        schedule();
+        return;
+      }
+    }
+  }
+
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
     if (changes.settings) {
@@ -313,17 +421,21 @@
   // ---------- startup ----------
 
   (async () => {
-    const data = await chrome.storage.local.get(['settings']);
-    applySettings(data.settings);
+    try {
+      const data = await chrome.storage.local.get(['settings']);
+      applySettings(data?.settings);
+    } catch (err) {
+      console.error('Failed to load Shorts filter settings:', err);
+    }
 
     schedule();
     document.addEventListener('yt-navigate-finish', schedule);
     window.addEventListener('state-navigateend', schedule);
     window.addEventListener('popstate', schedule);
 
-    new MutationObserver(schedule).observe(document.documentElement, {
+    new MutationObserver(handleMutations).observe(document.documentElement, {
       childList: true, subtree: true, attributes: true,
-      attributeFilter: ['href', 'is-shorts', 'tab-title', 'aria-label', 'title']
+      attributeFilter: OBSERVED_ATTRS
     });
   })();
 })();
