@@ -39,10 +39,17 @@
   ].join(', ');
   const MENU_ENTRY = 'ytd-guide-entry-renderer, ytd-mini-guide-entry-renderer, ytd-pivot-bar-item-renderer, ytm-pivot-bar-item-renderer';
   const CHANNEL_TAB = 'yt-tab-shape, tp-yt-paper-tab, [role="tab"]';
+  const SELECTED_FILTER = [
+    '[selected]', '[active]', '[aria-selected="true"]', '[aria-pressed="true"]',
+    '[aria-current]:not([aria-current="false"])', '.selected', '.iron-selected'
+  ].join(', ');
   const CHANNEL_SHORTS_PATH = /^\/(?:@[^/]+|(?:channel|c|user)\/[^/]+)\/shorts\/?$/;
   const SHORTS_PATH = /^\/shorts(?:\/|$)/;
 
   const WATCH_PATH = /^\/watch(?:\/|$)/;
+  const RESULTS_PATH = /^\/results\/?$/;
+  const EXACT_SHORTS_SP = /^EgIQCQ(?:(?:=|%3[Dd]){2})?$/;
+
   let settings = { shorts: { ...DEFAULT_SHORTS } };
   let scheduled = false;
 
@@ -70,11 +77,137 @@
     return link && /^(www\.|m\.)?youtube\.com$/.test(link.hostname) && path.test(link.pathname);
   }
 
-  function isShortsSearchFilter(filter) {
-    // A selected filter may link back to the unfiltered results.
+  function decodeBase64Bytes(raw) {
+    if (!raw) return null;
+    let value = raw.trim();
+    if (!value) return null;
+    try {
+      value = decodeURIComponent(value);
+    } catch {
+      return null;
+    }
+    value = value.replace(/-/g, '+').replace(/_/g, '/');
+    const pad = value.length % 4;
+    if (pad === 1) return null;
+    if (pad) value += '='.repeat(4 - pad);
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(value)) return null;
+    try {
+      const bin = atob(value);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    } catch {
+      return null;
+    }
+  }
+
+  function readVarint(bytes, pos) {
+    let value = 0;
+    let shift = 0;
+    while (pos < bytes.length && shift < 35) {
+      const b = bytes[pos++];
+      value |= (b & 0x7f) << shift;
+      if ((b & 0x80) === 0) return { value: value >>> 0, pos };
+      shift += 7;
+    }
+    return null;
+  }
+
+  function skipField(bytes, pos, wireType) {
+    if (wireType === 0) {
+      const v = readVarint(bytes, pos);
+      return v ? v.pos : -1;
+    }
+    if (wireType === 1) return pos + 8 <= bytes.length ? pos + 8 : -1;
+    if (wireType === 2) {
+      const len = readVarint(bytes, pos);
+      if (!len || len.pos + len.value > bytes.length) return -1;
+      return len.pos + len.value;
+    }
+    if (wireType === 5) return pos + 4 <= bytes.length ? pos + 4 : -1;
+    return -1;
+  }
+
+  function hasShortsSp(sp) {
+    if (!sp) return false;
+    if (EXACT_SHORTS_SP.test(sp)) return true;
+    const bytes = decodeBase64Bytes(sp);
+    if (!bytes) return false;
+    let pos = 0;
+    while (pos < bytes.length) {
+      const tag = readVarint(bytes, pos);
+      if (!tag) return false;
+      pos = tag.pos;
+      const field = tag.value >>> 3;
+      const wire = tag.value & 7;
+      if (field === 2 && wire === 2) {
+        const len = readVarint(bytes, pos);
+        if (!len || len.pos + len.value > bytes.length) return false;
+        let inner = len.pos;
+        const end = len.pos + len.value;
+        while (inner < end) {
+          const innerTag = readVarint(bytes, inner);
+          if (!innerTag) return false;
+          inner = innerTag.pos;
+          const innerField = innerTag.value >>> 3;
+          const innerWire = innerTag.value & 7;
+          if (innerField === 2 && innerWire === 0) {
+            const val = readVarint(bytes, inner);
+            if (!val) return false;
+            if (val.value === 9) return true;
+            inner = val.pos;
+          } else {
+            inner = skipField(bytes, inner, innerWire);
+            if (inner < 0 || inner > end) return false;
+          }
+        }
+        pos = end;
+      } else {
+        pos = skipField(bytes, pos, wire);
+        if (pos < 0) return false;
+      }
+    }
+    return false;
+  }
+
+  function isSelectedSearchFilter(filter) {
+    if (filter.matches(SELECTED_FILTER) || filter.querySelector(SELECTED_FILTER)) return true;
+    const dismiss = filter.querySelector('#dismiss-icon:not([hidden]), #dismiss-button:not([hidden])');
+    if (dismiss) {
+      const style = getComputedStyle(dismiss);
+      if (style.display !== 'none' && style.visibility !== 'hidden') return true;
+    }
+    return false;
+  }
+
+  function isShortsSearchFilter(filter, currentParams, currentSp, currentHasShorts) {
+    // English label fallback.
     if (filter.textContent.trim() === 'Shorts') return true;
-    const params = new URLSearchParams(filter.querySelector('a')?.search);
-    return /^EgIQCQ(?:(?:=|%3[Dd]){2})?$/.test(params.get('sp') || '');
+
+    const link = filter.querySelector('a[href]');
+    if (!link) return false;
+
+    const linkParams = new URLSearchParams(link.search);
+    const linkSp = linkParams.get('sp') || '';
+    const linkHasShorts = hasShortsSp(linkSp);
+
+    // Unselected filter whose link applies the Shorts sp parameter.
+    if (!currentHasShorts && linkHasShorts) {
+      return isYouTubeLink(link, RESULTS_PATH);
+    }
+
+    // Selected localized filter when the current URL has Shorts sp and the link clears it.
+    if (currentHasShorts && !linkHasShorts && isSelectedSearchFilter(filter)) {
+      if (!isYouTubeLink(link, RESULTS_PATH)) return false;
+      if (currentParams.has('search_query') &&
+        linkParams.get('search_query') !== currentParams.get('search_query')) {
+        return false;
+      }
+      if (EXACT_SHORTS_SP.test(currentSp) && linkSp) return false;
+      return true;
+    }
+
+    return false;
   }
 
   function isShortsOnlyGridShelf(shelf) {
@@ -135,8 +268,13 @@
         });
       }
       if (key === 'search') {
+        const currentParams = new URLSearchParams(location.search);
+        const currentSp = currentParams.get('sp') || '';
+        const currentHasShorts = hasShortsSp(currentSp);
         document.querySelectorAll('ytd-search-filter-renderer').forEach((filter) => {
-          if (isShortsSearchFilter(filter)) hide.add(filter);
+          if (isShortsSearchFilter(filter, currentParams, currentSp, currentHasShorts)) {
+            hide.add(filter);
+          }
         });
       }
     }
