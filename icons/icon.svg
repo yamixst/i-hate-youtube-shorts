@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="disc" cx="45%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#ECEEF2"/>
+    </radialGradient>
+    <linearGradient id="prohibit" gradientUnits="userSpaceOnUse" x1="12" y1="12" x2="116" y2="116">
+      <stop offset="0%" stop-color="#FF1F3D"/>
+      <stop offset="100%" stop-color="#CC001E"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="57" fill="url(#disc)"/>
+  <path d="M 41.48,45.80 L 71.05,28.99 A 13.97,13.97 0 0 1 84.89,53.25 L 77.79,57.29 A 13.97,13.97 0 0 1 86.52,82.20 L 56.95,99.01 A 13.97,13.97 0 0 1 43.11,74.75 L 50.21,70.71 A 13.97,13.97 0 0 1 41.48,45.80 Z" fill="#18181D"/>
+  <path d="M 54.68,48.47 L 81.44,64.00 L 54.68,79.53 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="64" cy="64" r="54" fill="none" stroke="url(#prohibit)" stroke-width="13"/>
+  <line x1="25.5" y1="25.5" x2="102.5" y2="102.5" stroke="url(#prohibit)" stroke-width="10.5" stroke-linecap="butt"/>
+</svg>
