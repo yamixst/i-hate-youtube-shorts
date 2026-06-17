@@ -24,3 +24,11 @@ You can still open the [Shorts page](https://www.youtube.com/shorts) directly.
 ## Troubleshooting
 
 YouTube sometimes changes its page markup. If the extension stops hiding Shorts, you may need to update the selectors near the top of `content.js`.
+
+## Testing
+
+Run the local Chromium browser fixture suite (requires Python 3 and `chromium` / `google-chrome`, or `CHROME_BIN`):
+
+```bash
+python3 tests/run_fixtures.py
+```
