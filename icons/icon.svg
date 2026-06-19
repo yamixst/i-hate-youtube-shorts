@@ -1,11 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
   <defs>
-    <mask id="cutout">
+    <mask id="play-cutout">
       <rect width="128" height="128" fill="white"/>
       <path d="M 53.99,47.32 L 82.73,64.00 L 53.99,80.68 Z" fill="black" stroke="black" stroke-width="1.8" stroke-linejoin="round"/>
     </mask>
+    <mask id="stripe-mask">
+      <rect width="128" height="128" fill="white"/>
+      <line x1="-38.38" y1="-1.62" x2="129.62" y2="166.38" stroke="black" stroke-width="9.5"/>
+      <line x1="-20.00" y1="-20.00" x2="148.00" y2="148.00" stroke="black" stroke-width="9.5"/>
+      <line x1="-1.62" y1="-38.38" x2="166.38" y2="129.62" stroke="black" stroke-width="9.5"/>
+    </mask>
   </defs>
-  <rect x="0" y="0" width="128" height="128" rx="28" fill="#C82828"/>
-  <path d="M 39.81,44.44 L 71.57,26.39 A 15.01,15.01 0 0 1 86.44,52.46 L 78.81,56.80 A 15.01,15.01 0 0 1 88.19,83.56 L 56.43,101.61 A 15.01,15.01 0 0 1 41.56,75.54 L 49.19,71.20 A 15.01,15.01 0 0 1 39.81,44.44 Z" fill="#FFFFFF" mask="url(#cutout)"/>
-  <line x1="24" y1="24" x2="104" y2="104" stroke="#111114" stroke-width="10.5" stroke-linecap="round"/>
+  <g mask="url(#stripe-mask)">
+    <rect x="0" y="0" width="128" height="128" rx="28" fill="#C82828"/>
+    <path d="M 39.81,44.44 L 71.57,26.39 A 15.01,15.01 0 0 1 86.44,52.46 L 78.81,56.80 A 15.01,15.01 0 0 1 88.19,83.56 L 56.43,101.61 A 15.01,15.01 0 0 1 41.56,75.54 L 49.19,71.20 A 15.01,15.01 0 0 1 39.81,44.44 Z" fill="#FFFFFF" mask="url(#play-cutout)"/>
+  </g>
 </svg>
