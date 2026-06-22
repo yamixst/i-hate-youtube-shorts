@@ -32,3 +32,21 @@ Run the local Chromium browser fixture suite (requires Python 3 and `chromium` /
 ```bash
 python3 tests/run_fixtures.py
 ```
+
+## Packaging for Chrome Web Store
+
+Validate the manifest and build a clean upload archive (`dist/i-hate-youtube-shorts-<version>.zip`):
+
+```bash
+python3 scripts/build_release.py
+```
+
+Store listing copy, permission justifications, and submission checklist are in [`store/LISTING.md`](store/LISTING.md). Graphic assets in `store/` can be regenerated with:
+
+```bash
+python3 scripts/generate_store_assets.py
+```
+
+## Privacy
+
+This extension collects no user data and makes no network requests. See [`PRIVACY.md`](PRIVACY.md) for details.
