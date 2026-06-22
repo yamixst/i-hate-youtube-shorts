@@ -4,3 +4,9 @@ Thumbs.db
 *.crx
 *.pem
 dist/
+.worktrees/
+__pycache__/
+*.py[cod]
+.venv/
+.vscode/
+.idea/
