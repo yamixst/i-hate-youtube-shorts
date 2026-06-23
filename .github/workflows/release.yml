@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify tag matches manifest version
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          python3 -c '
+          import json, os, sys
+          version = json.load(open("manifest.json", encoding="utf-8"))["version"]
+          tag = os.environ["TAG_NAME"]
+          expected = f"v{version}"
+          if tag != expected:
+              sys.exit(f"Tag {tag!r} does not match manifest.json version ({expected!r})")
+          print(f"Verified tag {tag} matches manifest.json version {version}")
+          '
+
+      - name: Run Chromium fixture tests
+        run: python3 tests/run_fixtures.py
+
+      - name: Validate and build extension package
+        run: python3 scripts/build_release.py
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG_NAME" dist/*.zip \
+            --title "$TAG_NAME" \
+            --generate-notes
