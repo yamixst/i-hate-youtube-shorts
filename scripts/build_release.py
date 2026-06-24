@@ -17,11 +17,14 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MANIFEST_PATH = REPO_ROOT / "manifest.json"
+LOCALES_DIR = REPO_ROOT / "_locales"
 DIST_DIR = REPO_ROOT / "dist"
 PACKAGE_SLUG = "i-hate-youtube-shorts"
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 VERSION_RE = re.compile(r"^\d+(?:\.\d+){0,3}$")
+MSG_REF_RE = re.compile(r"__MSG_([A-Za-z0-9_@]+)__")
+DATA_I18N_RE = re.compile(r"""\bdata-i18n\s*=\s*["']([^"']+)["']""", re.IGNORECASE)
 SCRIPT_TAG_RE = re.compile(r"<script\b([^>]*)>(.*?)</script>", re.IGNORECASE | re.DOTALL)
 SRC_ATTR_RE = re.compile(r"""\bsrc\s*=\s*["']([^"']+)["']""", re.IGNORECASE)
 LINK_HREF_RE = re.compile(r"""<link\b[^>]*\bhref\s*=\s*["']([^"']+)["']""", re.IGNORECASE)
@@ -77,12 +80,22 @@ def validate_icon_map(icon_map: dict, label: str, files: set[str], errors: list[
             )
 
 
-def validate_popup_html(rel_path: str, files: set[str], errors: list[str]) -> None:
+def validate_popup_html(
+    rel_path: str,
+    files: set[str],
+    errors: list[str],
+    default_messages: dict[str, str] | None = None,
+) -> None:
     full_path = validate_rel_file(rel_path, errors)
     if not full_path:
         return
     files.add(rel_path)
     html = full_path.read_text(encoding="utf-8")
+
+    if default_messages is not None:
+        for key in DATA_I18N_RE.findall(html):
+            if key not in default_messages:
+                errors.append(f"{rel_path}: unknown data-i18n key {key!r}")
 
     for attrs, body in SCRIPT_TAG_RE.findall(html):
         src_match = SRC_ATTR_RE.search(attrs)
@@ -108,6 +121,122 @@ def validate_popup_html(rel_path: str, files: set[str], errors: list[str]) -> No
             files.add(link_rel)
 
 
+def validate_locales(
+    manifest: dict, files: set[str], errors: list[str]
+) -> dict[str, dict[str, str]]:
+    default_locale = manifest.get("default_locale")
+    locales: dict[str, dict[str, str]] = {}
+
+    has_locales_dir = LOCALES_DIR.is_dir()
+    if default_locale is not None:
+        if not isinstance(default_locale, str) or not default_locale.strip():
+            errors.append("default_locale must be a non-empty string")
+            return locales
+        if not has_locales_dir:
+            errors.append(f"_locales directory is required when default_locale={default_locale!r} is set")
+            return locales
+    elif has_locales_dir:
+        errors.append("default_locale must be set in manifest.json when _locales/ exists")
+        return locales
+    else:
+        return locales
+
+    for entry in sorted(LOCALES_DIR.iterdir()):
+        if not entry.is_dir():
+            continue
+        locale_name = entry.name
+        msg_path = entry / "messages.json"
+        rel_path = msg_path.relative_to(REPO_ROOT).as_posix()
+        if not msg_path.is_file():
+            errors.append(f"Locale directory _locales/{locale_name} is missing messages.json")
+            continue
+        try:
+            raw = json.loads(msg_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            errors.append(f"{rel_path}: invalid JSON ({exc})")
+            continue
+        if not isinstance(raw, dict):
+            errors.append(f"{rel_path}: root value must be a JSON object")
+            continue
+
+        parsed: dict[str, str] = {}
+        for key, item in raw.items():
+            if not isinstance(item, dict) or not isinstance(item.get("message"), str) or not item["message"].strip():
+                errors.append(f"{rel_path}: message {key!r} must have a non-empty 'message' string")
+                continue
+            parsed[key] = item["message"]
+        locales[locale_name] = parsed
+        files.add(rel_path)
+
+    if default_locale not in locales:
+        errors.append(f"default_locale {default_locale!r} not found under _locales/")
+        return locales
+
+    default_keys = set(locales[default_locale])
+    for locale_name, messages in locales.items():
+        if locale_name == default_locale:
+            continue
+        missing = sorted(default_keys - set(messages))
+        extra = sorted(set(messages) - default_keys)
+        if missing:
+            errors.append(f"_locales/{locale_name}/messages.json is missing keys: {', '.join(missing)}")
+        if extra:
+            errors.append(f"_locales/{locale_name}/messages.json has unknown keys: {', '.join(extra)}")
+
+    return locales
+
+
+def resolve_manifest_string(
+    value: str,
+    field: str,
+    locale_name: str | None,
+    messages: dict[str, str] | None,
+    errors: list[str],
+) -> str:
+    if not MSG_REF_RE.search(value):
+        return value
+    if messages is None:
+        errors.append(f"{field} uses __MSG_*__ placeholder but no default_locale is configured")
+        return value
+
+    def replace(match: re.Match) -> str:
+        key = match.group(1)
+        if key not in messages:
+            loc = locale_name or "default"
+            errors.append(f"{field}: missing i18n message {key!r} in locale {loc!r}")
+            return match.group(0)
+        return messages[key]
+
+    return MSG_REF_RE.sub(replace, value)
+
+
+def validate_manifest_string_field(
+    value: object,
+    field: str,
+    max_len: int,
+    locales: dict[str, dict[str, str]],
+    errors: list[str],
+) -> None:
+    if not isinstance(value, str) or not value.strip():
+        errors.append(f"{field} must be a non-empty string")
+        return
+
+    if locales:
+        for locale_name, messages in locales.items():
+            resolved = resolve_manifest_string(value, field, locale_name, messages, errors)
+            if not resolved.strip():
+                errors.append(f"{field} resolves to an empty string for locale {locale_name!r}")
+            elif len(resolved) > max_len:
+                errors.append(
+                    f"{field} for locale {locale_name!r} exceeds Chrome Web Store "
+                    f"{max_len}-character limit ({len(resolved)})"
+                )
+    else:
+        resolved = resolve_manifest_string(value, field, None, None, errors)
+        if len(resolved) > max_len:
+            errors.append(f"{field} exceeds Chrome Web Store {max_len}-character limit ({len(resolved)})")
+
+
 def validate_js_file(rel_path: str, errors: list[str]) -> None:
     full_path = REPO_ROOT / rel_path
     source = full_path.read_text(encoding="utf-8")
@@ -126,19 +255,13 @@ def collect_and_validate() -> tuple[dict, list[str]]:
     if manifest.get("manifest_version") != 3:
         errors.append("manifest_version must be 3")
 
-    name = manifest.get("name", "")
-    if not isinstance(name, str) or not name.strip():
-        errors.append("name must be a non-empty string")
-    elif len(name) > 75:
-        errors.append(f"name exceeds Chrome Web Store 75-character limit ({len(name)})")
+    files: set[str] = {"manifest.json"}
+    locales = validate_locales(manifest, files, errors)
+    default_locale = manifest.get("default_locale")
+    default_messages = locales.get(default_locale) if isinstance(default_locale, str) else None
 
-    description = manifest.get("description", "")
-    if not isinstance(description, str) or not description.strip():
-        errors.append("description must be a non-empty string")
-    elif len(description) > 132:
-        errors.append(
-            f"description exceeds Chrome Web Store 132-character limit ({len(description)})"
-        )
+    validate_manifest_string_field(manifest.get("name", ""), "name", 75, locales, errors)
+    validate_manifest_string_field(manifest.get("description", ""), "description", 132, locales, errors)
 
     version = manifest.get("version", "")
     if not isinstance(version, str) or not VERSION_RE.match(version):
@@ -147,8 +270,6 @@ def collect_and_validate() -> tuple[dict, list[str]]:
         for part in version.split("."):
             if int(part) > 65535:
                 errors.append(f"version component {part!r} exceeds 65535")
-
-    files: set[str] = {"manifest.json"}
 
     icons = manifest.get("icons")
     if isinstance(icons, dict):
@@ -160,10 +281,17 @@ def collect_and_validate() -> tuple[dict, list[str]]:
 
     action = manifest.get("action", {})
     if isinstance(action, dict):
+        if "default_title" in action and isinstance(action["default_title"], str):
+            for locale_name, messages in locales.items():
+                resolve_manifest_string(
+                    action["default_title"], "action.default_title", locale_name, messages, errors
+                )
+            if not locales:
+                resolve_manifest_string(action["default_title"], "action.default_title", None, None, errors)
         if "default_icon" in action:
             validate_icon_map(action["default_icon"], "action.default_icon", files, errors)
         if "default_popup" in action:
-            validate_popup_html(action["default_popup"], files, errors)
+            validate_popup_html(action["default_popup"], files, errors, default_messages)
 
     for idx, cs in enumerate(manifest.get("content_scripts", [])):
         for key in ("js", "css"):
