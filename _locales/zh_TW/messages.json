@@ -1,0 +1,41 @@
+{
+  "extName": {
+    "message": "I hate YouTube Shorts"
+  },
+  "extDescription": {
+    "message": "依頁面分區單獨設定，隱藏 YouTube Shorts。"
+  },
+  "popupHeading": {
+    "message": "隱藏 YouTube Shorts"
+  },
+  "optionEverywhere": {
+    "message": "全部位置"
+  },
+  "optionSubs": {
+    "message": "訂閱內容"
+  },
+  "optionHome": {
+    "message": "首頁"
+  },
+  "optionSearch": {
+    "message": "搜尋結果"
+  },
+  "optionWatch": {
+    "message": "影片頁面"
+  },
+  "optionChannel": {
+    "message": "頻道頁面"
+  },
+  "optionOther": {
+    "message": "其他頁面"
+  },
+  "optionSidebar": {
+    "message": "Shorts 選單項目"
+  },
+  "errorLoadSettings": {
+    "message": "無法載入設定。請重新開啟彈出視窗重試。"
+  },
+  "errorSaveSettings": {
+    "message": "無法儲存設定。已恢復先前的設定。"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "extName": {
+    "message": "I hate YouTube Shorts"
+  },
+  "extDescription": {
+    "message": "Скрывайте YouTube Shorts с отдельными настройками для каждого раздела."
+  },
+  "popupHeading": {
+    "message": "Скрыть YouTube Shorts"
+  },
+  "optionEverywhere": {
+    "message": "Везде"
+  },
+  "optionSubs": {
+    "message": "Подписки"
+  },
+  "optionHome": {
+    "message": "Главная"
+  },
+  "optionSearch": {
+    "message": "Результаты поиска"
+  },
+  "optionWatch": {
+    "message": "Страницы видео"
+  },
+  "optionChannel": {
+    "message": "Страницы каналов"
+  },
+  "optionOther": {
+    "message": "Другие страницы"
+  },
+  "optionSidebar": {
+    "message": "Пункт меню Shorts"
+  },
+  "errorLoadSettings": {
+    "message": "Не удалось загрузить настройки. Закройте и снова откройте окно, чтобы повторить попытку."
+  },
+  "errorSaveSettings": {
+    "message": "Не удалось сохранить настройки. Предыдущие значения восстановлены."
+  }
+}

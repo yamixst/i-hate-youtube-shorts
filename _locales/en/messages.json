@@ -1,0 +1,54 @@
+{
+  "extName": {
+    "message": "I hate YouTube Shorts",
+    "description": "Extension name displayed in Chrome and the popup title."
+  },
+  "extDescription": {
+    "message": "Hide YouTube Shorts with separate settings for each section.",
+    "description": "Short extension description for the Chrome Web Store and extensions page."
+  },
+  "popupHeading": {
+    "message": "Hide YouTube Shorts",
+    "description": "Main heading in the extension popup."
+  },
+  "optionEverywhere": {
+    "message": "Everywhere",
+    "description": "Master toggle label that enables or disables all section checkboxes."
+  },
+  "optionSubs": {
+    "message": "Subscriptions",
+    "description": "Checkbox label for hiding Shorts in the Subscriptions feed."
+  },
+  "optionHome": {
+    "message": "Home",
+    "description": "Checkbox label for hiding Shorts on the Home page."
+  },
+  "optionSearch": {
+    "message": "Search results",
+    "description": "Checkbox label for hiding Shorts in Search results."
+  },
+  "optionWatch": {
+    "message": "Video pages",
+    "description": "Checkbox label for hiding Shorts on video watch pages."
+  },
+  "optionChannel": {
+    "message": "Channel pages",
+    "description": "Checkbox label for hiding Shorts on channel pages."
+  },
+  "optionOther": {
+    "message": "Other pages",
+    "description": "Checkbox label for hiding Shorts on other YouTube pages."
+  },
+  "optionSidebar": {
+    "message": "Shorts menu item",
+    "description": "Checkbox label for hiding the Shorts item in navigation menus."
+  },
+  "errorLoadSettings": {
+    "message": "Could not load settings. Reopen the popup to try again.",
+    "description": "Error banner shown when reading settings from chrome.storage.local fails."
+  },
+  "errorSaveSettings": {
+    "message": "Could not save settings. Previous values were restored.",
+    "description": "Error banner shown when saving settings to chrome.storage.local fails."
+  }
+}

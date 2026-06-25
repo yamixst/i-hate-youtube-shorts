@@ -1,0 +1,41 @@
+{
+  "extName": {
+    "message": "I hate YouTube Shorts"
+  },
+  "extDescription": {
+    "message": "按页面分区单独设置，隐藏 YouTube Shorts。"
+  },
+  "popupHeading": {
+    "message": "隐藏 YouTube Shorts"
+  },
+  "optionEverywhere": {
+    "message": "全部位置"
+  },
+  "optionSubs": {
+    "message": "订阅内容"
+  },
+  "optionHome": {
+    "message": "首页"
+  },
+  "optionSearch": {
+    "message": "搜索结果"
+  },
+  "optionWatch": {
+    "message": "视频页面"
+  },
+  "optionChannel": {
+    "message": "频道页面"
+  },
+  "optionOther": {
+    "message": "其他页面"
+  },
+  "optionSidebar": {
+    "message": "Shorts 菜单项"
+  },
+  "errorLoadSettings": {
+    "message": "无法加载设置。请重新打开弹窗重试。"
+  },
+  "errorSaveSettings": {
+    "message": "无法保存设置。已恢复之前的设置。"
+  }
+}

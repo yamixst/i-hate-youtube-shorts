@@ -10,6 +10,29 @@ let lastSaved = null;
 let saveVersion = 0;
 let saving = false;
 
+function t(key, fallback = '') {
+  try {
+    const msg = chrome?.i18n?.getMessage?.(key);
+    if (msg) return msg;
+  } catch {
+    // Fall back to default English text when chrome.i18n is unavailable.
+  }
+  return fallback;
+}
+
+function applyI18n() {
+  try {
+    const uiLang = chrome?.i18n?.getUILanguage?.();
+    if (uiLang) document.documentElement.lang = uiLang;
+  } catch {
+    // Keep the default lang attribute.
+  }
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const msg = t(el.dataset.i18n);
+    if (msg) el.textContent = msg;
+  });
+}
+
 function setDisabled(disabled) {
   controls.forEach((c) => { c.disabled = disabled; });
 }
@@ -49,7 +72,7 @@ async function load() {
   } catch (err) {
     console.error('Failed to load settings:', err);
     setDisabled(true);
-    setStatus('Could not load settings. Reopen the popup to try again.');
+    setStatus(t('errorLoadSettings', 'Could not load settings. Reopen the popup to try again.'));
   }
 }
 
@@ -74,7 +97,7 @@ async function flushSaves() {
         console.error('Failed to save settings:', err);
         if (targetVersion !== saveVersion) continue;
         if (lastSaved) applyState(lastSaved);
-        setStatus('Could not save settings. Previous values were restored.');
+        setStatus(t('errorSaveSettings', 'Could not save settings. Previous values were restored.'));
         break;
       }
     }
@@ -96,4 +119,5 @@ boxes.forEach((b) => b.addEventListener('change', () => {
   queueSave();
 }));
 
+applyI18n();
 load();
