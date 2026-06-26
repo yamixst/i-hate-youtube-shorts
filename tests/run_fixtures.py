@@ -829,6 +829,79 @@ def build_fixtures(port):
         """
     )
 
+    # 8. Popup localization (Russian, Simplified Chinese, Traditional Chinese)
+    for locale_dir, ui_lang, fail_mode in (
+        ("ru", "ru", "save"),
+        ("zh_CN", "zh-CN", "load"),
+        ("zh_TW", "zh-TW", "save"),
+    ):
+        locale_path = os.path.join(REPO_ROOT, "_locales", locale_dir, "messages.json")
+        with open(locale_path, "r", encoding="utf-8") as lf:
+            locale_messages = json.load(lf)
+
+        fixture_name = f"popup_i18n_{locale_dir.lower()}"
+        if fail_mode == "load":
+            storage_js = """
+              async get() { throw new Error('Simulated load error'); },
+              async set() {}
+            """
+            error_check_js = """
+              await new Promise((r) => setTimeout(r, 30));
+              const statusEl = document.getElementById('status');
+              assert(!statusEl.hidden, 'localized load error banner must be visible');
+              assert(statusEl.textContent === __MESSAGES__.errorLoadSettings.message,
+                `expected localized load error, got ${statusEl.textContent}`);
+            """
+        else:
+            storage_js = """
+              async get() { return {}; },
+              async set() { throw new Error('Simulated save error'); }
+            """
+            error_check_js = """
+              await new Promise((r) => setTimeout(r, 30));
+              document.querySelector('input[data-key="home"]').click();
+              await new Promise((r) => setTimeout(r, 30));
+              const statusEl = document.getElementById('status');
+              assert(!statusEl.hidden, 'localized save error banner must be visible');
+              assert(statusEl.textContent === __MESSAGES__.errorSaveSettings.message,
+                `expected localized save error, got ${statusEl.textContent}`);
+            """
+
+        fixtures[fixture_name] = popup_page(
+            port,
+            fixture_name,
+            f"""
+            const __MESSAGES__ = {json.dumps(locale_messages, ensure_ascii=False)};
+            window.chrome = {{
+              i18n: {{
+                getUILanguage() {{ return {json.dumps(ui_lang)}; }},
+                getMessage(key) {{ return __MESSAGES__[key]?.message || ''; }}
+              }},
+              storage: {{
+                local: {{
+                  {storage_js}
+                }}
+              }}
+            }};
+
+            window.__runPopupTest = async () => {{
+              assert(document.documentElement.lang === {json.dumps(ui_lang)},
+                `expected html lang {ui_lang}, got ${{document.documentElement.lang}}`);
+              assert(document.title === __MESSAGES__.extName.message,
+                `expected localized title, got ${{document.title}}`);
+              const nodes = [...document.querySelectorAll('[data-i18n]')];
+              assert(nodes.length === 10, `expected 10 data-i18n elements, got ${{nodes.length}}`);
+              for (const el of nodes) {{
+                const key = el.dataset.i18n;
+                const expected = __MESSAGES__[key]?.message;
+                assert(expected && el.textContent === expected,
+                  `mismatch for ${{key}}: expected ${{expected}}, got ${{el.textContent}}`);
+              }}
+              {error_check_js}
+            }};
+            """
+        )
+
     return fixtures
 
 
