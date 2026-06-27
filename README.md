@@ -1,5 +1,7 @@
 # <img src="icons/icon.svg" width="28" height="28" alt="" valign="middle"> I hate YouTube Shorts
 
+**English** | [Русский](README.ru.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
+
 A lightweight Manifest V3 Chrome extension that hides YouTube Shorts with individual toggles for each section of YouTube. Works on both desktop (`www.youtube.com`) and mobile (`m.youtube.com`), collects zero data, and requires no external dependencies.
 
 ![I hate YouTube Shorts popup and clean YouTube feed](store/screenshot-1-popup.png)
