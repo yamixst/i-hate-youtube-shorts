@@ -94,7 +94,7 @@ Content scripts run only on www.youtube.com and m.youtube.com to detect YouTube 
   - I do not use or transfer user data to determine creditworthiness or for lending purposes.
 
 ### Privacy Policy URL
-- Host `PRIVACY.md` in a public repository (e.g., `https://github.com/<owner>/<repo>/blob/main/PRIVACY.md` or GitHub Pages) and paste that URL in the **Privacy policy** field.
+- Use the published public repository URL: `https://github.com/yamixst/i-hate-youtube-shorts/blob/main/PRIVACY.md` in the **Privacy policy** field.
 
 ---
 
