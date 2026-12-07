@@ -1,34 +1,74 @@
-# <img src="icons/icon.svg" width="28" height="28" alt="" valign="middle"> I hate YouTube Shorts
+# <img src="icons/icon.svg" width="28" height="28" alt="I hate YouTube Shorts 图标" valign="middle"> I hate YouTube Shorts
+
+[![CI](https://github.com/yamixst/i-hate-youtube-shorts/actions/workflows/ci.yml/badge.svg)](https://github.com/yamixst/i-hate-youtube-shorts/actions/workflows/ci.yml)
+[![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4?logo=googlechrome&logoColor=white)](manifest.json)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Privacy: Zero Data](https://img.shields.io/badge/Privacy-Zero%20Data%20Collection-2ea44f)](PRIVACY.md)
 
 [English](README.md) | [Русский](README.ru.md) | **简体中文** | [繁體中文](README.zh-TW.md)
 
-一款轻量级 Manifest V3 Chrome 扩展程序，支持按 YouTube 页面分区单独开关，隐藏 YouTube Shorts。同时适用于桌面版（`www.youtube.com`）和移动版（`m.youtube.com`），零数据收集，无需任何外部依赖。
+一款轻量级、注重隐私的 **Manifest V3 Chrome 扩展程序**，用于**隐藏、移除或屏蔽 YouTube Shorts**，并支持按 YouTube 页面分区单独开关。同时支持**桌面版（`www.youtube.com`）**与**移动版（`m.youtube.com`）**，兼容 Chrome、Edge、Brave、Opera、Vivaldi 等 Chromium 浏览器，零追踪、零外部依赖。
 
-![I hate YouTube Shorts 弹窗界面与干净的 YouTube 信息流](store/screenshot-1-popup.png)
+![I hate YouTube Shorts Chrome 扩展弹窗与不含 Shorts 的清爽 YouTube 信息流](store/screenshot-1-popup.png)
 
-## 隐藏位置选项
+## 功能特性 — 可隐藏 YouTube Shorts 的位置
 
-所有选项默认开启，均可在扩展弹窗中单独切换：
+所有筛选开关默认启用，可在扩展弹窗中逐项控制（界面支持**英文**、**俄文**、**简体中文**与**繁体中文**）：
 
-- **全部位置**（一键切换所有选项）
-- **订阅内容**
-- **首页**
-- **搜索结果**（包括本地化的 Shorts 搜索筛选器）
-- **视频页面**（播放器旁或下方的推荐内容）
-- **频道页面**（包括 Shorts 标签页）
-- **其他页面**（例如历史记录、播放列表和“我”）
-- **Shorts 菜单项**（桌面端侧边栏和移动端底部导航栏）
+- **全部位置** — 一键切换所有分区的 Shorts 隐藏开关
+- **订阅内容** — 从订阅动态中移除 Shorts 推荐架与卡片
+- **首页** — 隐藏 YouTube 首页中的 Shorts 内容
+- **搜索结果** — 隐藏 Shorts 卡片、内容架及本地化的 Shorts 搜索筛选标签
+- **视频页面** — 移除播放器旁或下方推荐列表中的 Shorts
+- **频道页面** — 隐藏频道页面中的 Shorts 区块及 Shorts 标签页
+- **其他页面** — 隐藏历史记录、播放列表及“我”页面中的 Shorts
+- **Shorts 菜单项** — 移除桌面端侧边栏与移动端底部导航栏中的 Shorts 按钮
 
-混合内容架中的常规视频会保持可见；如有需要，你仍可以直接访问 [youtube.com/shorts](https://www.youtube.com/shorts)。
+混合内容架中的常规长视频会保持可见，单页应用（SPA）跳转无需刷新即可生效，且你仍可直接访问 [youtube.com/shorts](https://www.youtube.com/shorts)。
+
+![隐藏 YouTube Shorts 内容架和侧边栏按钮前后的对比效果](store/screenshot-3-before-after.png)
+
+## 支持的浏览器
+
+兼容所有支持 Manifest V3 的 Chromium 内核浏览器（Chromium 105+）：
+
+- **Google Chrome**
+- **Microsoft Edge**
+- **Brave**
+- **Opera**
+- **Vivaldi**
+- **Arc** 及其他 Chromium 浏览器
+
+同时支持桌面端（`www.youtube.com`）和移动端网页版（`m.youtube.com`）YouTube。
 
 ## 安装方法
 
-### 加载已解压的扩展程序（开发 / 手动安装）
+### 加载已解压的扩展程序（Chrome、Edge、Brave、Chromium）
 
-1. 克隆本仓库或下载发布压缩包。
-2. 在 Chrome 或 Chromium 中打开 `chrome://extensions`。
+1. 克隆本仓库，或从 [GitHub Releases](https://github.com/yamixst/i-hate-youtube-shorts/releases) 下载最新 `.zip` 发布包：
+   ```bash
+   git clone https://github.com/yamixst/i-hate-youtube-shorts.git
+   ```
+2. 打开 `chrome://extensions`（或 `edge://extensions` / `brave://extensions`）。
 3. 开启右上角的**开发者模式**。
-4. 点击**加载已解压的扩展程序**，选择仓库文件夹（或解压后的发布目录）。
+4. 点击**加载已解压的扩展程序**，选择仓库目录（或解压后的发布文件夹）。
+
+## 常见问题（FAQ）
+
+### 如何在 Chrome 中隐藏或移除 YouTube Shorts？
+从本仓库或 Release 压缩包安装 **I hate YouTube Shorts**。所有分区开关默认开启，安装后首页、搜索结果与侧边栏中的 Shorts 会立即消失。
+
+### 可以只隐藏特定页面的 YouTube Shorts 吗？
+可以。点击扩展弹窗即可按页面单独控制，例如仅隐藏**首页**和**搜索结果**中的 Shorts，同时在**频道页面**保留显示。
+
+### 这会阻止直接打开 `youtube.com/shorts` 链接吗？
+不会。当你主动点击 `youtube.com/shorts` 链接时仍可正常播放，混合内容架中的普通视频也不会被误隐藏。
+
+### 支持 Edge、Brave 或移动版 YouTube 吗？
+支持。作为零外部依赖的标准 Manifest V3 扩展，它适用于 Chrome、Edge、Brave、Opera、Vivaldi 等 Chromium 浏览器，并同时支持 `www.youtube.com` 和 `m.youtube.com`。
+
+### 扩展会追踪浏览记录吗？
+不会。本扩展 100% 本地运行，不发起任何网络请求，无统计分析或广告，仅在 `chrome.storage.local` 中保存你的开关设置。
 
 ## 开发与测试
 
@@ -58,7 +98,7 @@ python3 scripts/generate_store_assets.py
 
 ## 故障排查
 
-YouTube 偶尔会调整页面 DOM 结构。如果 Shorts 再次出现，欢迎提交 Issue 反馈，或更新 [`content.js`](content.js) 顶部的选择器。
+YouTube 偶尔会调整页面 DOM 结构。如果 Shorts 再次出现，欢迎[提交 Issue](https://github.com/yamixst/i-hate-youtube-shorts/issues) 反馈，或更新 [`content.js`](content.js) 顶部的选择器。
 
 ## 隐私说明
 

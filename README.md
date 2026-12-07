@@ -1,34 +1,74 @@
-# <img src="icons/icon.svg" width="28" height="28" alt="" valign="middle"> I hate YouTube Shorts
+# <img src="icons/icon.svg" width="28" height="28" alt="I hate YouTube Shorts icon" valign="middle"> I hate YouTube Shorts
+
+[![CI](https://github.com/yamixst/i-hate-youtube-shorts/actions/workflows/ci.yml/badge.svg)](https://github.com/yamixst/i-hate-youtube-shorts/actions/workflows/ci.yml)
+[![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4?logo=googlechrome&logoColor=white)](manifest.json)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Privacy: Zero Data](https://img.shields.io/badge/Privacy-Zero%20Data%20Collection-2ea44f)](PRIVACY.md)
 
 **English** | [Русский](README.ru.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
-A lightweight Manifest V3 Chrome extension that hides YouTube Shorts with individual toggles for each section of YouTube. Works on both desktop (`www.youtube.com`) and mobile (`m.youtube.com`), collects zero data, and requires no external dependencies.
+A lightweight, privacy-first **Manifest V3 Chrome extension** to **hide, remove, or block YouTube Shorts** with individual toggles for every section of YouTube. Works on **desktop (`www.youtube.com`)** and **mobile (`m.youtube.com`)** across Chrome, Edge, Brave, Opera, Vivaldi, and other Chromium browsers — with zero tracking and zero external dependencies.
 
-![I hate YouTube Shorts popup and clean YouTube feed](store/screenshot-1-popup.png)
+![I hate YouTube Shorts Chrome extension popup and clean YouTube feed without Shorts](store/screenshot-1-popup.png)
 
-## Where to hide Shorts
+## Features — Where to Hide YouTube Shorts
 
-All options are enabled by default and can be toggled individually from the extension popup:
+All filters are enabled by default and can be toggled individually from the extension popup (localized in **English**, **Russian**, **Simplified Chinese**, and **Traditional Chinese**):
 
-- **Everywhere** (toggles all options at once)
-- **Subscriptions**
-- **Home**
-- **Search results** (including localized Shorts search filters)
-- **Video pages** (recommendations next to or below the player)
-- **Channel pages** (including the Shorts tab)
-- **Other pages** (such as History, playlists, and You)
-- **Shorts menu item** (in the desktop sidebar and mobile bottom navigation)
+- **Everywhere** — one-click master switch to hide or show Shorts across all sections
+- **Subscriptions** — remove Shorts shelves and cards from your Subscriptions feed
+- **Home** — hide YouTube Shorts recommendations on the Home page
+- **Search results** — hide Shorts cards, shelves, and localized Shorts search filter chips
+- **Video pages** — remove Shorts shelves from recommendations next to or below the video player
+- **Channel pages** — hide Shorts shelves and the Shorts tab on channel pages
+- **Other pages** — hide Shorts in History, playlists, and the You tab
+- **Shorts menu item** — remove the Shorts button from the desktop sidebar and mobile bottom navigation bar
 
-Regular videos inside mixed shelves stay visible, and you can still open [youtube.com/shorts](https://www.youtube.com/shorts) directly whenever you want.
+Regular long-form videos inside mixed shelves stay visible, SPA page transitions are handled smoothly without reloads, and you can still open [youtube.com/shorts](https://www.youtube.com/shorts) directly whenever you want.
+
+![Before and after hiding YouTube Shorts shelves and sidebar items on YouTube](store/screenshot-3-before-after.png)
+
+## Supported Browsers
+
+Works on any Chromium-based browser supporting Manifest V3 (Chromium 105+):
+
+- **Google Chrome**
+- **Microsoft Edge**
+- **Brave**
+- **Opera**
+- **Vivaldi**
+- **Arc** and other Chromium browsers
+
+Supports both desktop (`www.youtube.com`) and mobile web (`m.youtube.com`) YouTube layouts.
 
 ## Installation
 
-### Load unpacked (development / manual install)
+### Load unpacked (Chrome, Edge, Brave, Chromium)
 
-1. Clone this repository or download a release archive.
-2. Open `chrome://extensions` in Chrome or Chromium.
-3. Turn on **Developer mode** in the top right.
-4. Click **Load unpacked** and select the repository folder (or the extracted release archive).
+1. Clone this repository or download the latest `.zip` archive from [GitHub Releases](https://github.com/yamixst/i-hate-youtube-shorts/releases):
+   ```bash
+   git clone https://github.com/yamixst/i-hate-youtube-shorts.git
+   ```
+2. Open `chrome://extensions` (or `edge://extensions` / `brave://extensions`).
+3. Enable **Developer mode** in the top right.
+4. Click **Load unpacked** and select the repository folder (or the extracted release folder).
+
+## FAQ
+
+### How do I hide or remove YouTube Shorts in Chrome?
+Install **I hate YouTube Shorts** from the repository or a release archive. All section toggles are turned on by default, so Shorts disappear from your YouTube feed, search results, and sidebar immediately.
+
+### Can I hide YouTube Shorts only on specific pages?
+Yes. Open the extension popup and toggle individual areas — for example, hide Shorts on **Home** and **Search results** while keeping them visible on **Channel pages**.
+
+### Does this block direct links to `youtube.com/shorts`?
+No. Direct links to `youtube.com/shorts` continue to work normally whenever you intentionally open them, and regular videos in mixed shelves are never hidden.
+
+### Does it work on Edge, Brave, or mobile YouTube?
+Yes. Because it is a standard Manifest V3 extension with zero external dependencies, it works on Chrome, Edge, Brave, Opera, Vivaldi, and other Chromium browsers, and filters both `www.youtube.com` and `m.youtube.com`.
+
+### Does the extension track my browsing history?
+No. It runs 100% locally in your browser, makes zero network requests, contains no analytics or ads, and stores only your toggle preferences in `chrome.storage.local`.
 
 ## Development & Testing
 
@@ -42,7 +82,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for development guidelines.
 
 ## Packaging & Releases
 
-Validate the manifest, icons, and MV3 CSP rules and build a clean Chrome Web Store upload archive (`dist/i-hate-youtube-shorts-<version>.zip`):
+Validate the manifest, icons, locales, and MV3 CSP rules and build a clean Chrome Web Store upload archive (`dist/i-hate-youtube-shorts-<version>.zip`):
 
 ```bash
 python3 scripts/build_release.py
@@ -58,7 +98,7 @@ Pushing a version tag matching `manifest.json` (for example `v3.0.0`) automatica
 
 ## Troubleshooting
 
-YouTube occasionally updates its page markup. If Shorts start appearing again, please open a bug report or update the selectors near the top of [`content.js`](content.js).
+YouTube occasionally updates its page markup. If Shorts start appearing again, please [open a bug report](https://github.com/yamixst/i-hate-youtube-shorts/issues) or update the selectors near the top of [`content.js`](content.js).
 
 ## Privacy
 
